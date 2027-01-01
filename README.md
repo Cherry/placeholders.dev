@@ -46,12 +46,22 @@ This project makes use of Cloudflare Workers, and Cloudflare Workers Static Asse
 - `textWrap`
 	- Wrap text to fit within the image (to best ability). Will not alter font size, so especially long strings may still appear outside of the image. Defaults to `false`.
 
+### MCP server
+
+AI agents can use the remote [MCP](https://modelcontextprotocol.io) server at `https://placeholders.dev/mcp`, with no sign-in. It has the same tools as [WebMCP](#webmcp) below.
+
+- Claude Code: `claude mcp add --transport http placeholders https://placeholders.dev/mcp`
+- Codex: `codex mcp add placeholders --url https://placeholders.dev/mcp`
+- VS Code: `code --add-mcp '{"name":"placeholders","type":"http","url":"https://placeholders.dev/mcp"}'`
+
+It runs as its own Worker ([`src/mcp.ts`](src/mcp.ts), [`wrangler.mcp.toml`](wrangler.mcp.toml)). To publish a change to the MCP Registry listing, raise `version` in [`server.json`](server.json).
+
 ### WebMCP
 
 While [placeholders.dev](https://placeholders.dev) is open, it registers tools with the visitor's AI agent via the draft [WebMCP](https://webmachinelearning.github.io/webmcp/) `navigator.modelContext` API, so an agent can build placeholder URLs from a plain-language request without any setup. Tools live in [`shared/placeholder-tools.ts`](shared/placeholder-tools.ts) and are pure URL work, so no requests leave the browser.
 
 - `generate_placeholder_image_url`
-	- Builds a validated image URL from any of the API options above, and returns HTML and Markdown snippets alongside it. Values the image API would silently drop, such as an unparseable color or a `fontWeight` keyword, are rejected with an explanation instead. Also loads the result into the builder on the page, so the visitor can see and adjust what the agent produced.
+	- Builds a validated image URL from any of the API options above, and returns HTML and Markdown snippets alongside it. Values the image API would silently drop, such as an unparseable color, are rejected with an explanation instead. With WebMCP, it also loads the result into the builder on the page, so the visitor can see and adjust what the agent produced.
 - `explain_placeholder_image_url`
 	- Breaks an existing placeholders.dev URL into the options it uses, resolves the defaults the image API would apply, and flags query parameters it ignores.
 
@@ -72,3 +82,4 @@ or
 ## Production
 
 - `npm run publish:prod` (publishes to placeholders.dev via Workers)
+- `npm run publish:mcp:prod` (publishes the MCP server to placeholders.dev/mcp)

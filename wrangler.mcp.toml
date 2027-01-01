@@ -1,0 +1,17 @@
+# Separate from the image Worker, so the MCP SDK doesn't add to its size or startup time
+name = "placeholders-mcp-dev"
+workers_dev = true
+send_metrics = false
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+main = "./src/mcp.ts"
+
+[env.production]
+name = "placeholders-mcp"
+workers_dev = false
+routes = [
+	{pattern = "placeholders.dev/mcp", zone_id = "51bfc6eeecc90565bd116ee3ebb5e3a8"}
+]
+
+[env.production.observability]
+enabled = true

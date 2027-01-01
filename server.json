@@ -1,0 +1,24 @@
+{
+	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+	"name": "dev.placeholders/mcp",
+	"title": "placeholders.dev",
+	"description": "Build and explain placeholder image URLs with custom sizes, text, colors and dark mode.",
+	"version": "1.0.0",
+	"websiteUrl": "https://placeholders.dev",
+	"repository": {
+		"url": "https://github.com/Cherry/placeholders.dev",
+		"source": "github"
+	},
+	"icons": [
+		{
+			"src": "https://placeholders.dev/favicon.svg",
+			"mimeType": "image/svg+xml"
+		}
+	],
+	"remotes": [
+		{
+			"type": "streamable-http",
+			"url": "https://placeholders.dev/mcp"
+		}
+	]
+}
