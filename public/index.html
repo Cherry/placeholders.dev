@@ -33,33 +33,32 @@
 	<link rel="manifest" href="/site.webmanifest">
 	<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#1b1c1c">
 	<meta name="msapplication-TileColor" content="#00aba9">
-	<meta name="theme-color" content="#ffffff">
+	<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#1b1c1c" media="(prefers-color-scheme: dark)">
 
 	<link rel="preconnect" href="https://fonts.googleapis.com/">
 	<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 	<style>
 		:root {
-			--bg: #ffffff;
-			--bg-secondary: #f8f9fa;
-			--text: #1a1a2e;
-			--text-muted: #6b7280;
-			--border: #e5e7eb;
-			--code-bg: #1a1a2e;
-			--code-text: #e5e7eb;
-			--accent: #3b82f6;
+			color-scheme: light dark;
+			--page: #dddddd;
+			--top: #ffffff;
+			--ink: #1b1c1c;
+			--bar: #1b1c1c;
+			--bar-ink: #ffffff;
+			--soft: #5a5a5a;
+			--gutter: clamp(16px, 2.5vw, 32px);
 		}
 
 		@media (prefers-color-scheme: dark) {
 			:root {
-				--bg: #0f0f14;
-				--bg-secondary: #1a1a24;
-				--text: #f1f1f3;
-				--text-muted: #9ca3af;
-				--border: #2d2d3a;
-				--code-bg: #1e1e2e;
-				--code-text: #e5e7eb;
-				--accent: #60a5fa;
+				--page: #2a2c2c;
+				--top: #1b1c1c;
+				--ink: #ececea;
+				--bar: #dddddd;
+				--bar-ink: #1b1c1c;
+				--soft: #b5b7b7;
 			}
 		}
 
@@ -69,346 +68,332 @@
 			padding: 0;
 		}
 
-		html {
-			font-size: 16px;
-		}
-
 		body {
-			font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-			background: var(--bg);
-			color: var(--text);
-			line-height: 1.6;
-			-webkit-font-smoothing: antialiased;
-			overflow-x: hidden;
+			background: var(--page);
+			color: var(--ink);
+			font: 17px/1.45 'Libre Franklin', 'Franklin Gothic Medium', Arial, sans-serif;
 		}
 
-		main {
-			max-width: 720px;
-			margin: 0 auto;
-			padding: 4rem 1.5rem;
+		button, input, select {
+			font: inherit;
+			color: inherit;
+			border: 0;
+			border-radius: 0;
+			background: none;
 		}
 
-		.hero {
-			text-align: center;
-			margin-bottom: 3rem;
-		}
-
-		.logo {
-			font-size: 2.5rem;
-			font-weight: 700;
-			letter-spacing: -0.03em;
-			margin-bottom: 0.75rem;
-		}
-
-		h1 {
-			font-size: 1.125rem;
-			font-weight: 400;
-			color: var(--text-muted);
-			max-width: 480px;
-			margin: 0 auto;
-		}
-
-		.examples {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.5rem;
-			justify-content: center;
-			margin: 2.5rem calc(-50vw + 50%);
-			width: 100vw;
-			padding: 0 1.5rem;
-		}
-
-		.examples img {
-			border-radius: 6px;
-			max-width: calc(100vw - 3rem);
-			height: auto;
-		}
-
-		.examples::before {
-			content: '';
-			flex-basis: 100%;
-			height: 0;
-			order: 1;
-		}
-
-		.examples img.full-width {
-			order: 2;
-			max-width: min(calc(1040px + 1.5rem), calc(100vw - 3rem));
-		}
-
-		section {
-			margin-bottom: 2.5rem;
-		}
-
-		h2 {
-			font-size: 1.25rem;
-			font-weight: 600;
-			margin-bottom: 1rem;
-			letter-spacing: -0.01em;
-		}
-
-		h3 {
-			font-size: 1rem;
-			font-weight: 600;
-			margin: 2rem 0 1rem;
-			letter-spacing: -0.01em;
-		}
-
-		p {
-			color: var(--text-muted);
-			margin-bottom: 1rem;
+		button {
+			cursor: pointer;
 		}
 
 		a {
-			color: var(--accent);
-			text-decoration: none;
+			color: inherit;
+			text-decoration-thickness: 1px;
+			text-underline-offset: 3px;
 		}
 
 		a:hover {
-			text-decoration: underline;
-		}
-
-		pre, code {
-			font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
-			font-size: 0.875rem;
+			color: var(--soft);
 		}
 
 		code {
-			background: var(--bg-secondary);
-			padding: 0.15em 0.4em;
-			border-radius: 4px;
-			border: 1px solid var(--border);
+			font-family: ui-monospace, Consolas, Menlo, monospace;
+			font-size: 0.94em;
+			overflow-wrap: anywhere;
 		}
 
-		pre {
-			background: var(--code-bg);
-			color: var(--code-text);
-			padding: 1rem;
-			border-radius: 8px;
-			overflow-x: auto;
-			white-space: pre-wrap;
-			word-break: break-all;
+		dfn {
+			font-style: normal;
+			font-weight: 700;
 		}
 
-		pre code {
-			background: none;
-			border: none;
-			padding: 0;
-			color: inherit;
+		:focus-visible {
+			outline: 3px solid currentColor;
+			outline-offset: 3px;
 		}
 
-		.url-examples {
+		section {
+			padding: 48px var(--gutter) 20px;
+		}
+
+		h1 {
+			max-width: 1060px;
+			font-size: clamp(22px, 2.35vw, 30px);
+			font-weight: 400;
+			line-height: 1.25;
+			text-wrap: balance;
+		}
+
+		h1 strong {
+			font-weight: 800;
+		}
+
+		h2 {
+			margin-bottom: 16px;
+			font-size: 26px;
+			font-weight: 800;
+			line-height: 1.15;
+		}
+
+		.builder {
+			padding: 26px var(--gutter) 40px;
+			background: var(--top);
+		}
+
+		/* The right padding keeps the resize handle on screen when the placeholder is full width */
+		.stage {
+			padding: 30px 24px 54px 0;
+		}
+
+		/* Draws the placeholder the way the image API would, scaled down to fit */
+		#placeholder {
+			position: relative;
+			width: min(100%, var(--width) * 1px, var(--width) / var(--height) * 600px);
+			aspect-ratio: var(--width) / var(--height);
+			container-type: inline-size;
+			background: var(--bg, #ddd);
+			color: var(--text, rgba(0, 0, 0, 0.5));
+		}
+
+		@media (prefers-color-scheme: dark) {
+			#placeholder {
+				background: var(--dark-bg, var(--bg, #ddd));
+				color: var(--dark-text, var(--text, rgba(0, 0, 0, 0.5)));
+			}
+		}
+
+		#placeholderLabel, #text {
+			--unit: calc(100cqw / var(--width));
+
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			font-family: var(--font-family, sans-serif);
+			font-size: calc(var(--font-size) * var(--unit));
+			font-weight: var(--font-weight, bold);
+			line-height: 1.2;
+			text-align: center;
+		}
+
+		#placeholderLabel {
 			display: flex;
-			flex-direction: column;
-			gap: 1rem;
-		}
-
-		.url-example {
-			background: var(--bg-secondary);
-			border: 1px solid var(--border);
-			border-radius: 8px;
-			padding: 1rem;
-		}
-
-		.url-example-label {
-			font-size: 0.75rem;
-			font-weight: 500;
-			text-transform: uppercase;
-			letter-spacing: 0.05em;
-			color: var(--text-muted);
-			margin-bottom: 0.5rem;
-		}
-
-		.url-example pre {
-			margin: 0;
-		}
-
-		dl {
-			display: grid;
-			gap: 1.25rem;
-		}
-
-		dt {
-			font-weight: 500;
-		}
-
-		dd {
-			color: var(--text-muted);
-			margin-top: 0.25rem;
-		}
-
-		.prompts {
-			list-style: none;
-			display: grid;
-			gap: 0.5rem;
-			margin-bottom: 1rem;
-		}
-
-		.prompts li {
-			background: var(--bg-secondary);
-			border: 1px solid var(--border);
-			border-radius: 8px;
-			padding: 0.5rem 0.75rem;
-			color: var(--text-muted);
-			font-size: 0.9375rem;
-		}
-
-		#agentPreview img {
-			display: block;
-			border-radius: 6px;
-			max-width: 100%;
-			height: auto;
-			margin-bottom: 0.75rem;
-		}
-
-		.social {
-			display: flex;
+			align-items: center;
 			justify-content: center;
-			gap: 1rem;
-			margin-top: 3rem;
-			padding-top: 2rem;
-			border-top: 1px solid var(--border);
+			overflow: hidden;
+			white-space: nowrap;
 		}
 
-		.social a {
-			color: var(--text-muted);
-			transition: color 0.15s;
+		#placeholderLabel span {
+			transform: translateY(calc(var(--shift) * var(--unit)));
 		}
 
-		.social a:hover {
-			color: var(--text);
-			text-decoration: none;
+		.wrap #placeholderLabel {
+			padding: 0.5em;
+			white-space: normal;
 		}
 
-		.social svg {
-			width: 24px;
-			height: 24px;
+		.wrap #placeholderLabel span {
+			transform: none;
+		}
+
+		/* Only the label can wrap text or overflow evenly, so the field on top just takes the typing */
+		#text {
+			color: transparent;
+			caret-color: var(--text, #000);
+			cursor: text;
+		}
+
+		#text:focus {
+			outline: 2px dashed var(--ink);
+			outline-offset: 4px;
+		}
+
+		#resizeHandle {
+			position: absolute;
+			right: -22px;
+			bottom: -22px;
+			width: 44px;
+			height: 44px;
+			color: var(--ink);
+			cursor: nwse-resize;
+			touch-action: none;
+		}
+
+		#resizeHandle::before {
+			content: '';
+			position: absolute;
+			inset: 12px;
+			border: 3px solid var(--ink);
+			background: var(--top);
+		}
+
+		#readout {
+			position: absolute;
+			top: calc(100% + 20px);
+			left: 0;
+			color: var(--ink);
+			font-variant-numeric: tabular-nums;
+			font-weight: 600;
+			white-space: nowrap;
+		}
+
+		.sentence {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 8px 10px;
+			font-size: clamp(19px, 1.9vw, 24px);
+		}
+
+		.sentence input, .sentence select {
+			max-width: 100%;
+			height: 48px;
+			padding: 0 6px;
+			border-bottom: 2px solid;
+			background: var(--top);
+			font-weight: 600;
+		}
+
+		.sentence [type='number'] {
+			width: 3.6em;
+			text-align: center;
+			appearance: textfield;
+		}
+
+		.sentence [type='number']::-webkit-inner-spin-button {
+			appearance: none;
+		}
+
+		.sentence [type='color'] {
+			width: 64px;
+			padding: 4px;
+			border: 2px solid;
+			cursor: pointer;
+		}
+
+		.result {
+			padding-block: 24px;
+			background: var(--bar);
+			color: var(--bar-ink);
+		}
+
+		#url {
 			display: block;
+			font-size: clamp(17px, 1.65vw, 21px);
+			line-height: 1.4;
 		}
 
-		@media (max-width: 640px) {
-			main {
-				padding: 2.5rem 1rem;
-			}
+		.copy {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0 26px;
+			margin-top: 8px;
+		}
 
-			.logo {
-				font-size: 2rem;
-			}
+		.copy button {
+			min-height: 44px;
+			font-weight: 600;
+			text-decoration: underline;
+			text-underline-offset: 4px;
+		}
 
-			h1 {
-				font-size: 1rem;
-			}
+		.options {
+			columns: 3 320px;
+			column-gap: 44px;
+		}
+
+		.options p {
+			padding-bottom: 13px;
+			break-inside: avoid;
+		}
+
+		#agents p, footer p {
+			max-width: 820px;
+			text-wrap: pretty;
+		}
+
+		footer {
+			margin: 28px var(--gutter) 0;
+			padding: 20px 0 36px;
+			border-top: 2px solid;
 		}
 	</style>
 </head>
 <body>
 	<main>
-		<header class="hero">
-			<div class="logo">placeholders.dev</div>
-			<h1>Generate super-fast placeholder images in <span class="edgeLocations">330</span>+ edge locations, powered by Cloudflare Workers</h1>
-		</header>
+		<section class="builder">
+			<h1><strong>placeholders.dev</strong> generates super-fast placeholder images in <span class="edgeLocations">330</span>+ edge locations, powered by Cloudflare Workers. Type on this one, or drag its corner.</h1>
 
-		<div class="examples">
-			<img src="https://images.placeholders.dev/350x100" width="350" height="100" alt="350x100 placeholder image">
-			<img src="https://images.placeholders.dev/?width=200&height=100&bgColor=%23000&textColor=rgba(255,255,255,0.5)" width="200" height="100" alt="200x100 placeholder image">
-			<img src="https://images.placeholders.dev/?width=140&height=100&bgColor=%23313131&textColor=%23dfdfde" width="140" height="100" alt="140x100 placeholder image">
-			<img src="https://images.placeholders.dev/?width=350&height=100&text=placeholders.dev" width="350" height="100" alt="350x100 placeholder image">
-			<img src="https://images.placeholders.dev/?width=1055&height=100&text=Hello World&bgColor=%23434343&textColor=%23dfdfde" width="1055" height="100" alt="1055x100 placeholder image" class="full-width">
-		</div>
+			<div class="stage">
+				<div id="placeholder" style="--width: 1040; --height: 480; --bg: #ffb3c7; --text: #8a1538; --font-size: 96; --shift: 0">
+					<div id="placeholderLabel" aria-hidden="true"><span>1040×480</span></div>
+					<input id="text" type="text" aria-label="Text on the placeholder" autocomplete="off" spellcheck="false">
+					<span id="readout">1040×480</span>
+					<button id="resizeHandle" type="button" aria-label="Resize the placeholder. Drag, or use the arrow keys"></button>
+				</div>
+			</div>
 
-		<section>
-			<h2>About</h2>
-			<p>placeholders.dev generates custom placeholder images on the fly. All images are generated on Cloudflare's edge network at <span class="edgeLocations">330</span>+ locations worldwide, ensuring optimal performance. Images are cached for extended periods.</p>
-		</section>
-
-		<section>
-			<h3>Ask your AI agent</h3>
-			<p>This page exposes <a href="https://webmachinelearning.github.io/webmcp/" target="_blank" rel="noopener">WebMCP</a> tools, so a WebMCP-compatible browser agent can build and inspect placeholder URLs for you while you have this page open. Nothing to install, just ask it for what you need:</p>
-			<ul class="prompts">
-				<li>&ldquo;Generate a 1200x630 dark grey social share placeholder that says Hello World&rdquo;</li>
-				<li>&ldquo;Make me a 64x64 avatar placeholder that works in light and dark mode&rdquo;</li>
-				<li>&ldquo;What options does this placeholders.dev URL use?&rdquo;</li>
-			</ul>
-			<div class="url-example" id="agentPreview" hidden>
-				<div class="url-example-label">Latest agent-generated placeholder</div>
-				<img id="agentPreviewImage" alt="" width="300" height="150">
-				<pre><code><a id="agentPreviewUrl" href=""></a></code></pre>
+			<div class="sentence">
+				<label for="size">Make it</label>
+				<select id="size" autocomplete="off">
+					<option value="">a size of my own</option>
+					<option value="1200x630">a social share image</option>
+					<option value="1920x1080">full HD</option>
+					<option value="728x90">a leaderboard ad</option>
+					<option value="720x1280">a phone story</option>
+					<option value="320x180">a video thumbnail</option>
+					<option value="64x64">an avatar</option>
+				</select>
+				<span>at</span>
+				<input id="width" type="number" min="1" max="10000" value="1040" aria-label="Width in pixels" autocomplete="off">
+				<span>by</span>
+				<input id="height" type="number" min="1" max="10000" value="480" aria-label="Height in pixels" autocomplete="off">
+				<label for="bgColor">with a background of</label>
+				<input id="bgColor" type="color" value="#ffb3c7" autocomplete="off">
+				<label for="textColor">and text in</label>
+				<input id="textColor" type="color" value="#8a1538" autocomplete="off">
 			</div>
 		</section>
 
-		<section>
-			<h3>Example URLs</h3>
-			<div class="url-examples">
-				<div class="url-example">
-					<div class="url-example-label">Basic path</div>
-					<pre><code>https://images.placeholders.dev/350</code></pre>
-				</div>
-				<div class="url-example">
-					<div class="url-example-label">Width × Height</div>
-					<pre><code>https://images.placeholders.dev/350x150</code></pre>
-				</div>
-				<div class="url-example">
-					<div class="url-example-label">Query parameters</div>
-					<pre><code>https://images.placeholders.dev/?width=1055&height=100&text=Hello&bgColor=%23f7f6f6&textColor=%236d6e71</code></pre>
-				</div>
+		<section class="result" aria-label="Your placeholder URL">
+			<code id="url">https://images.placeholders.dev/?width=1040&amp;height=480&amp;bgColor=%23ffb3c7&amp;textColor=%238a1538</code>
+			<div class="copy">
+				<button type="button" data-copy="url">Copy</button>
+				<button type="button" data-copy="html">Copy as HTML</button>
+				<button type="button" data-copy="markdown">Copy as Markdown</button>
+				<span id="note" role="status"></span>
 			</div>
 		</section>
 
-		<section>
-			<h3>API Options</h3>
-			<dl>
-				<div>
-					<dt><code>width</code></dt>
-					<dd>Width of generated image. Defaults to <code>300</code>.</dd>
-				</div>
-				<div>
-					<dt><code>height</code></dt>
-					<dd>Height of generated image. Defaults to <code>150</code>.</dd>
-				</div>
-				<div>
-					<dt><code>text</code></dt>
-					<dd>Text to display on generated image. Defaults to the image dimensions.</dd>
-				</div>
-				<div>
-					<dt><code>fontFamily</code></dt>
-					<dd>Font to use for the text. Defaults to <code>sans-serif</code>.</dd>
-				</div>
-				<div>
-					<dt><code>fontWeight</code></dt>
-					<dd>Font weight to use for the text. Defaults to <code>bold</code>.</dd>
-				</div>
-				<div>
-					<dt><code>fontSize</code></dt>
-					<dd>Font size to use for the text. Defaults to 20% of the shortest image dimension, rounded down.</dd>
-				</div>
-				<div>
-					<dt><code>dy</code></dt>
-					<dd>Adjustment applied to <a href="https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/dy" target="_blank" rel="noopener">the <code>dy</code> attribute</a> of the text element to appear vertically centered. Defaults to 35% of the font size.</dd>
-				</div>
-				<div>
-					<dt><code>bgColor</code></dt>
-					<dd>Background color of the image. Defaults to <code>#ddd</code>.</dd>
-				</div>
-				<div>
-					<dt><code>textColor</code></dt>
-					<dd>Color of the text. For transparency, use an <code>rgba</code> or <code>hsla</code> value. Defaults to <code>rgba(0,0,0,0.5)</code>.</dd>
-				</div>
-				<div>
-					<dt><code>textWrap</code></dt>
-					<dd>Wrap text to fit within the image. Will not alter font size, so long strings may still overflow. Defaults to <code>false</code>.</dd>
-				</div>
-			</dl>
+		<section id="options">
+			<h2>Everything you can put in the URL</h2>
+			<div class="options">
+				<p><dfn><code>/350</code></dfn> makes a 350px square, and <dfn><code>/350x150</code></dfn> a rectangle. Everything else is a query parameter.</p>
+				<p><dfn><code>width</code></dfn> and <dfn><code>height</code></dfn> are in pixels. They default to <code>300</code> and <code>150</code>.</p>
+				<p><dfn><code>text</code></dfn> is the text to display. Defaults to the image dimensions.</p>
+				<p><dfn><code>bgColor</code></dfn> is the background. Defaults to <code>#ddd</code>.</p>
+				<p><dfn><code>textColor</code></dfn> is the color of the text. For transparency, use an <code>rgba</code> or <code>hsla</code> value. Defaults to <code>rgba(0,0,0,0.5)</code>.</p>
+				<p><dfn><code>darkBgColor</code></dfn> and <dfn><code>darkTextColor</code></dfn> take over when the viewer prefers dark mode.</p>
+				<p><dfn><code>fontFamily</code></dfn> defaults to <code>sans-serif</code>, and <dfn><code>fontWeight</code></dfn> to <code>bold</code>.</p>
+				<p><dfn><code>fontSize</code></dfn> defaults to 20% of the shortest image dimension, rounded down.</p>
+				<p><dfn><code>dy</code></dfn> adjusts <a href="https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/dy">the SVG dy attribute</a> so the text appears vertically centered. Defaults to 35% of the font size.</p>
+				<p><dfn><code>textWrap</code></dfn> wraps text to fit within the image. It won't alter the font size, so long strings may still overflow. Defaults to <code>false</code>.</p>
+			</div>
 		</section>
 
-		<footer class="social">
-			<a href="https://github.com/Cherry/placeholders.dev" target="_blank" rel="noopener" aria-label="GitHub">
-				<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-			</a>
-			<a href="https://twitter.com/CherryJimbo" target="_blank" rel="noopener" aria-label="Twitter">
-				<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-			</a>
-		</footer>
+		<section id="agents">
+			<h2>Or ask your AI agent</h2>
+			<p>This page exposes <a href="https://webmachinelearning.github.io/webmcp/">WebMCP</a> tools, so a WebMCP-compatible browser agent can do all of the above while you have it open. Nothing to install. Ask it to &ldquo;generate a 1200x630 dark grey social share placeholder that says Hello World&rdquo;, or to &ldquo;make me a 64x64 avatar placeholder that works in light and dark mode&rdquo;. You can also hand it a URL and ask &ldquo;what options does this placeholders.dev URL use?&rdquo;</p>
+		</section>
 	</main>
+
+	<footer>
+		<p>Images are generated on Cloudflare's edge network at <span class="edgeLocations">330</span>+ locations worldwide, and cached for extended periods. The code is <a href="https://github.com/Cherry/placeholders.dev">on GitHub</a>, MIT licensed. Made by <a href="https://twitter.com/CherryJimbo">@CherryJimbo</a>.</p>
+	</footer>
+
+	<script type="module" src="/builder.js"></script>
 	<script type="module" src="/webmcp.js"></script>
 </body>
 </html>

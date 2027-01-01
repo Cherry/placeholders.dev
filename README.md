@@ -39,6 +39,10 @@ This project makes use of Cloudflare Workers, and Cloudflare Workers Static Asse
 	- Background color of the image. Defaults to `#ddd`
 - `textColor`
 	- Color of the text. For transparency, use an rgba or hsla value. Defaults to `rgba(0,0,0,0.5)`
+- `darkBgColor`
+	- Background color of the image when the viewer prefers dark mode. Defaults to `bgColor`.
+- `darkTextColor`
+	- Color of the text when the viewer prefers dark mode. Defaults to `textColor`.
 - `textWrap`
 	- Wrap text to fit within the image (to best ability). Will not alter font size, so especially long strings may still appear outside of the image. Defaults to `false`.
 
@@ -47,7 +51,7 @@ This project makes use of Cloudflare Workers, and Cloudflare Workers Static Asse
 While [placeholders.dev](https://placeholders.dev) is open, it registers tools with the visitor's AI agent via the draft [WebMCP](https://webmachinelearning.github.io/webmcp/) `navigator.modelContext` API, so an agent can build placeholder URLs from a plain-language request without any setup. Tools live in [`public/webmcp.js`](public/webmcp.js) and are pure URL work, so no requests leave the browser.
 
 - `generate_placeholder_image_url`
-	- Builds a validated image URL from any of the API options above, and returns HTML and Markdown snippets alongside it. Values the image API would silently drop, such as an unparseable color or a `fontWeight` keyword, are rejected with an explanation instead. Also renders the result on the page so the visitor can see what the agent produced.
+	- Builds a validated image URL from any of the API options above, and returns HTML and Markdown snippets alongside it. Values the image API would silently drop, such as an unparseable color or a `fontWeight` keyword, are rejected with an explanation instead. Also loads the result into the builder on the page, so the visitor can see and adjust what the agent produced.
 - `explain_placeholder_image_url`
 	- Breaks an existing placeholders.dev URL into the options it uses, resolves the defaults the image API would apply, and flags query parameters it ignores.
 
