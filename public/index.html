@@ -48,7 +48,8 @@
 			--bar: #1b1c1c;
 			--bar-ink: #ffffff;
 			--soft: #5a5a5a;
-			--gutter: clamp(16px, 2.5vw, 32px);
+			/* Centers the content on wide screens while the section backgrounds stay full width */
+			--gutter: max(clamp(16px, 2.5vw, 32px), (100% - 1216px) / 2);
 		}
 
 		@media (prefers-color-scheme: dark) {
@@ -117,7 +118,6 @@
 		}
 
 		h1 {
-			max-width: 1060px;
 			font-size: clamp(22px, 2.35vw, 30px);
 			font-weight: 400;
 			line-height: 1.25;
