@@ -1,12 +1,19 @@
-// Placeholder URL building, shared by the on-page builder and the WebMCP tools
+// Placeholder URL building, shared by the on-page builder and the agent tools
 
-// Local and staging deploys serve images from `/api` rather than the images subdomain.
-function imageBase() {
-	if (location.hostname === 'placeholders.dev') {
-		return 'https://images.placeholders.dev';
-	}
-	return `${location.origin}/api`;
-}
+export type PlaceholderOptions = {
+	width?: number;
+	height?: number;
+	text?: string;
+	fontFamily?: string;
+	fontWeight?: number;
+	fontSize?: number;
+	dy?: number;
+	bgColor?: string;
+	textColor?: string;
+	darkBgColor?: string;
+	darkTextColor?: string;
+	textWrap?: boolean;
+};
 
 export const OPTION_ORDER = [
 	'width',
@@ -21,29 +28,29 @@ export const OPTION_ORDER = [
 	'darkBgColor',
 	'darkTextColor',
 	'textWrap',
-];
+] as const satisfies Array<keyof PlaceholderOptions>;
 
-export function buildUrl(options) {
-	const base = imageBase();
+export function buildUrl(options: PlaceholderOptions, baseUrl: string) {
 	const set = OPTION_ORDER.filter(key => options[key] !== undefined);
 	// The `/{width}x{height}` shorthand only matches the query form when both are given,
 	// since a single-segment path sets height to width.
 	if (set.length === 2 && options.width !== undefined && options.height !== undefined) {
-		return `${base}/${options.width}x${options.height}`;
+		return `${baseUrl}/${options.width}x${options.height}`;
 	}
 	const params = new URLSearchParams();
 	for (const key of set) {
 		params.set(key, String(options[key]));
 	}
-	return params.size > 0 ? `${base}/?${params}` : base;
+	const query = params.toString();
+	return query ? `${baseUrl}/?${query}` : baseUrl;
 }
 
-function escapeHtml(value) {
+function escapeHtml(value: string) {
 	return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 		.replaceAll('"', '&quot;');
 }
 
-export function describeUrl(url, options) {
+export function describeUrl(url: string, options: PlaceholderOptions) {
 	const width = options.width ?? 300;
 	const height = options.height ?? 150;
 	const alt = options.text ?? `${width}x${height} placeholder image`;

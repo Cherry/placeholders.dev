@@ -17,7 +17,8 @@
 	"author": "James Ross <james@jross.me> (https://jross.me)",
 	"scripts": {
 		"bench": "node bench/run.mjs",
-		"check-types": "tsc --noEmit",
+		"build": "vite build site",
+		"check-types": "tsc --noEmit && tsc --noEmit -p site",
 		"dev": "wrangler dev",
 		"lint": "eslint .",
 		"lint:fix": "eslint . --fix",
@@ -25,6 +26,7 @@
 		"publish:prod": "wrangler deploy --env production --verbose",
 		"publish:staging": "wrangler deploy --env staging --verbose",
 		"start:dev": "wrangler dev",
+		"pretest": "npm run build",
 		"test": "vitest run",
 		"test:watch": "vitest watch"
 	},
@@ -43,6 +45,7 @@
 		"typescript": "6.0.3",
 		"typescript-eslint": "8.77.0",
 		"validate-color": "2.2.4",
+		"vite": "8.4.6",
 		"vitest": "5.1.2",
 		"wrangler": "4.177.0"
 	},

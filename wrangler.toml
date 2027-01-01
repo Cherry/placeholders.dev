@@ -5,8 +5,12 @@ compatibility_date = "2023-12-09"
 compatibility_flags = ["nodejs_compat"]
 main = "./src/index.ts"
 
+[build]
+command = "npm run build"
+watch_dir = ["site", "shared", "public"]
+
 [assets]
-directory = "./public"
+directory = "./dist"
 binding = "ASSETS"
 html_handling = "drop-trailing-slash"
 not_found_handling = "404-page"
