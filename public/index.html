@@ -49,7 +49,7 @@
 			--bar-ink: #ffffff;
 			--soft: #5a5a5a;
 			/* Centers the content on wide screens while the section backgrounds stay full width */
-			--gutter: max(clamp(16px, 2.5vw, 32px), (100% - 1216px) / 2);
+			--gutter: max(clamp(16px, 2.5vw, 32px), (100% - 1536px) / 2);
 		}
 
 		@media (prefers-color-scheme: dark) {
@@ -140,15 +140,37 @@
 			background: var(--top);
 		}
 
-		/* The right padding keeps the resize handle on screen when the placeholder is full width */
 		.stage {
-			padding: 30px 24px 54px 0;
+			container-type: inline-size;
+		}
+
+		/* One scale for every size keeps them true to each other. Narrow screens scroll sideways instead of shrinking them away. */
+		.sizes {
+			--scale: clamp(0.22px, (100cqw - 200px) / 3696, 0.38px);
+
+			display: flex;
+			align-items: flex-end;
+			gap: 24px;
+			margin: 0 -16px 12px;
+			padding: 30px 16px 18px;
+			overflow-x: auto;
+			scroll-padding-inline: 24px;
+			list-style: none;
+		}
+
+		/* Leaves room to drag any of them as tall as the phone story, plus its caption */
+		.sizes li {
+			display: flex;
+			flex: none;
+			flex-direction: column;
+			justify-content: flex-end;
+			min-height: calc(1280 * var(--scale) + 53px);
 		}
 
 		/* Draws the placeholder the way the image API would, scaled down to fit */
-		#placeholder {
+		.placeholder {
 			position: relative;
-			width: min(100%, var(--width) * 1px, var(--width) / var(--height) * 600px);
+			width: min(var(--width) * var(--scale), var(--width) / var(--height) * 600px, 100cqw - 24px);
 			aspect-ratio: var(--width) / var(--height);
 			container-type: inline-size;
 			background: var(--bg, #ddd);
@@ -156,13 +178,13 @@
 		}
 
 		@media (prefers-color-scheme: dark) {
-			#placeholder {
+			.placeholder {
 				background: var(--dark-bg, var(--bg, #ddd));
 				color: var(--dark-text, var(--text, rgba(0, 0, 0, 0.5)));
 			}
 		}
 
-		#placeholderLabel, #text {
+		.label, #text {
 			--unit: calc(100cqw / var(--width));
 
 			position: absolute;
@@ -176,7 +198,7 @@
 			text-align: center;
 		}
 
-		#placeholderLabel {
+		.label {
 			display: flex;
 			align-items: center;
 			justify-content: center;
@@ -184,16 +206,21 @@
 			white-space: nowrap;
 		}
 
-		#placeholderLabel span {
-			transform: translateY(calc(var(--shift) * var(--unit)));
+		.label:hover, .label:focus-visible {
+			outline: 3px solid var(--ink);
+			outline-offset: 3px;
 		}
 
-		.wrap #placeholderLabel {
+		.label span {
+			transform: translateY(calc(var(--shift, 0) * var(--unit)));
+		}
+
+		.wrap .label {
 			padding: 0.5em;
 			white-space: normal;
 		}
 
-		.wrap #placeholderLabel span {
+		.wrap .label span {
 			transform: none;
 		}
 
@@ -209,14 +236,15 @@
 			outline-offset: 4px;
 		}
 
+		/* On the top corner because the placeholders stand on a shared baseline, so they grow upwards */
 		#resizeHandle {
 			position: absolute;
+			top: -22px;
 			right: -22px;
-			bottom: -22px;
 			width: 44px;
 			height: 44px;
 			color: var(--ink);
-			cursor: nwse-resize;
+			cursor: nesw-resize;
 			touch-action: none;
 		}
 
@@ -228,14 +256,20 @@
 			background: var(--top);
 		}
 
-		#readout {
-			position: absolute;
-			top: calc(100% + 20px);
-			left: 0;
-			color: var(--ink);
+		.caption {
+			margin-top: 14px;
+			font-size: 15px;
 			font-variant-numeric: tabular-nums;
-			font-weight: 600;
+			line-height: 1.3;
 			white-space: nowrap;
+		}
+
+		.caption span {
+			display: block;
+		}
+
+		.picked .caption {
+			font-weight: 800;
 		}
 
 		.sentence {
@@ -253,6 +287,10 @@
 			border-bottom: 2px solid;
 			background: var(--top);
 			font-weight: 600;
+		}
+
+		.sentence [type='text'] {
+			width: 8em;
 		}
 
 		.sentence [type='number'] {
@@ -324,41 +362,78 @@
 <body>
 	<main>
 		<section class="builder">
-			<h1><strong>placeholders.dev</strong> generates super-fast placeholder images in <span class="edgeLocations">330</span>+ edge locations, powered by Cloudflare Workers. Type on this one, or drag its corner.</h1>
+			<h1><strong>placeholders.dev</strong> generates super-fast placeholder images in <span class="edgeLocations">330</span>+ edge locations, powered by Cloudflare Workers. Pick one, type on it, or drag its corner.</h1>
 
 			<div class="stage">
-				<div id="placeholder" style="--width: 1040; --height: 480; --bg: #ffb3c7; --text: #8a1538; --font-size: 96; --shift: 0">
-					<div id="placeholderLabel" aria-hidden="true"><span>1040×480</span></div>
-					<input id="text" type="text" aria-label="Text on the placeholder" autocomplete="off" spellcheck="false">
-					<span id="readout">1040×480</span>
-					<button id="resizeHandle" type="button" aria-label="Resize the placeholder. Drag, or use the arrow keys"></button>
-				</div>
+				<ul class="sizes">
+					<li class="picked">
+						<div class="placeholder" style="--width: 1200; --height: 630; --font-size: 126">
+							<button class="label" type="button"><span>1200×630</span></button>
+							<input id="text" type="text" aria-label="Text on the placeholder" autocomplete="off" spellcheck="false">
+							<button id="resizeHandle" type="button" aria-label="Resize the placeholder. Drag, or use the arrow keys"></button>
+						</div>
+						<p class="caption"><span>Social share</span> <span>1200×630</span></p>
+					</li>
+					<li>
+						<div class="placeholder" style="--width: 720; --height: 1280; --font-size: 144">
+							<button class="label" type="button"><span>720×1280</span></button>
+						</div>
+						<p class="caption"><span>Story</span> <span>720×1280</span></p>
+					</li>
+					<li>
+						<div class="placeholder" style="--width: 600; --height: 600; --font-size: 120">
+							<button class="label" type="button"><span>600×600</span></button>
+						</div>
+						<p class="caption"><span>Square</span> <span>600×600</span></p>
+					</li>
+					<li>
+						<div class="placeholder" style="--width: 728; --height: 90; --font-size: 18">
+							<button class="label" type="button"><span>728×90</span></button>
+						</div>
+						<p class="caption"><span>Leaderboard</span> <span>728×90</span></p>
+					</li>
+					<li>
+						<div class="placeholder" style="--width: 320; --height: 180; --font-size: 36">
+							<button class="label" type="button"><span>320×180</span></button>
+						</div>
+						<p class="caption"><span>Thumbnail</span> <span>320×180</span></p>
+					</li>
+					<li>
+						<div class="placeholder" style="--width: 128; --height: 128; --font-size: 25">
+							<button class="label" type="button"><span>128×128</span></button>
+						</div>
+						<p class="caption"><span>Avatar</span> <span>128×128</span></p>
+					</li>
+				</ul>
 			</div>
 
 			<div class="sentence">
 				<label for="size">Make it</label>
 				<select id="size" autocomplete="off">
-					<option value="">a size of my own</option>
-					<option value="1200x630">a social share image</option>
-					<option value="1920x1080">full HD</option>
-					<option value="728x90">a leaderboard ad</option>
-					<option value="720x1280">a phone story</option>
-					<option value="320x180">a video thumbnail</option>
-					<option value="64x64">an avatar</option>
+					<option value="" data-name="Your own size">a size of my own</option>
+					<option value="1200x630" data-name="Social share" selected>a social share image</option>
+					<option value="1920x1080" data-name="Full HD">full HD</option>
+					<option value="720x1280" data-name="Story">a phone story</option>
+					<option value="600x600" data-name="Square">a square</option>
+					<option value="728x90" data-name="Leaderboard">a leaderboard ad</option>
+					<option value="320x180" data-name="Thumbnail">a video thumbnail</option>
+					<option value="128x128" data-name="Avatar">an avatar</option>
 				</select>
 				<span>at</span>
-				<input id="width" type="number" min="1" max="10000" value="1040" aria-label="Width in pixels" autocomplete="off">
+				<input id="width" type="number" min="1" max="10000" value="1200" aria-label="Width in pixels" autocomplete="off">
 				<span>by</span>
-				<input id="height" type="number" min="1" max="10000" value="480" aria-label="Height in pixels" autocomplete="off">
+				<input id="height" type="number" min="1" max="10000" value="630" aria-label="Height in pixels" autocomplete="off">
+				<label for="saying">saying</label>
+				<input id="saying" type="text" placeholder="1200×630" autocomplete="off">
 				<label for="bgColor">with a background of</label>
-				<input id="bgColor" type="color" value="#ffb3c7" autocomplete="off">
+				<input id="bgColor" type="color" value="#dddddd" autocomplete="off">
 				<label for="textColor">and text in</label>
-				<input id="textColor" type="color" value="#8a1538" autocomplete="off">
+				<input id="textColor" type="color" value="#6e6e6e" autocomplete="off">
 			</div>
 		</section>
 
 		<section class="result" aria-label="Your placeholder URL">
-			<code id="url">https://images.placeholders.dev/?width=1040&amp;height=480&amp;bgColor=%23ffb3c7&amp;textColor=%238a1538</code>
+			<code id="url">https://images.placeholders.dev/1200x630</code>
 			<div class="copy">
 				<button type="button" data-copy="url">Copy</button>
 				<button type="button" data-copy="html">Copy as HTML</button>

@@ -1,4 +1,4 @@
-// The homepage builder: type on the placeholder, drag its corner, or fill in the sentence below it
+// The homepage builder: pick a placeholder, then type on it, drag its corner, or fill in the sentence below
 
 import { buildUrl, describeUrl } from './placeholder-url.js';
 
@@ -8,15 +8,14 @@ const MIN_DRAG_SIZE = 16;
 const ARROW_MOVES = {
 	ArrowRight: [1, 0],
 	ArrowLeft: [-1, 0],
-	ArrowDown: [0, 1],
-	ArrowUp: [0, -1],
+	ArrowUp: [0, 1],
+	ArrowDown: [0, -1],
 };
 
-const placeholder = document.querySelector('#placeholder');
-const label = document.querySelector('#placeholderLabel span');
+const items = [...document.querySelectorAll('.sizes li')];
 const handle = document.querySelector('#resizeHandle');
-const readout = document.querySelector('#readout');
 const textField = document.querySelector('#text');
+const sayingField = document.querySelector('#saying');
 const sizeField = document.querySelector('#size');
 const widthField = document.querySelector('#width');
 const heightField = document.querySelector('#height');
@@ -26,17 +25,20 @@ const urlOutput = document.querySelector('#url');
 const note = document.querySelector('#note');
 const colorContext = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
 
-let options = {
-	width: 1040,
-	height: 480,
-	bgColor: '#ffb3c7',
-	textColor: '#8a1538',
-};
+// Each placeholder keeps its own options, so picking another one doesn't lose your changes.
+const optionsByItem = new Map(items.map((item) => {
+	const { style } = item.querySelector('.placeholder');
+	return [item, {
+		width: Number(style.getPropertyValue('--width')),
+		height: Number(style.getPropertyValue('--height')),
+	}];
+}));
+let picked = items[0];
 let noteTimer;
 
-// Color inputs only accept `#rrggbb`, but an agent can pick any CSS color.
-function toHex(color) {
-	for (const fill of ['#fff', color]) {
+// Color inputs only accept `#rrggbb`, so this flattens see-through colors onto the ones behind them.
+function toHex(...layers) {
+	for (const fill of ['#fff', ...layers]) {
 		colorContext.fillStyle = fill;
 		colorContext.fillRect(0, 0, 1, 1);
 	}
@@ -44,69 +46,76 @@ function toHex(color) {
 	return `#${[red, green, blue].map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
 }
 
-function setVariable(name, value) {
-	if (value === undefined) {
-		placeholder.style.removeProperty(name);
-	} else {
-		placeholder.style.setProperty(name, value);
-	}
-}
-
-function currentSize() {
-	const { width, height } = describeUrl('', options);
-	return { width, height, scale: placeholder.getBoundingClientRect().width / width };
-}
-
-function updateReadout() {
-	const { width, height, scale } = currentSize();
-	const percent = Math.round(scale * 100);
-	readout.textContent = `${width}×${height}`;
-	if (percent < 100) {
-		readout.textContent += ` at ${percent}%`;
-	}
-}
-
 function render() {
+	const options = optionsByItem.get(picked);
+	const placeholder = picked.querySelector('.placeholder');
 	const { url, width, height } = describeUrl(buildUrl(options), options);
+	const dimensions = `${width}×${height}`;
 	// These defaults match the ones the image API applies.
 	const fontSize = options.fontSize ?? Math.floor(Math.min(width, height) * 0.2);
 	const defaultDy = fontSize * 0.35;
+	const bgColor = options.bgColor ?? '#ddd';
+	const textColor = options.textColor ?? 'rgba(0,0,0,0.5)';
 
-	setVariable('--width', width);
-	setVariable('--height', height);
-	setVariable('--bg', options.bgColor);
-	setVariable('--text', options.textColor);
-	setVariable('--dark-bg', options.darkBgColor);
-	setVariable('--dark-text', options.darkTextColor);
-	setVariable('--font-family', options.fontFamily);
-	setVariable('--font-weight', options.fontWeight);
-	setVariable('--font-size', fontSize);
-	setVariable('--shift', (options.dy ?? defaultDy) - defaultDy);
+	const variables = {
+		'--width': width,
+		'--height': height,
+		'--bg': options.bgColor,
+		'--text': options.textColor,
+		'--dark-bg': options.darkBgColor,
+		'--dark-text': options.darkTextColor,
+		'--font-family': options.fontFamily,
+		'--font-weight': options.fontWeight,
+		'--font-size': fontSize,
+		'--shift': (options.dy ?? defaultDy) - defaultDy,
+	};
+	for (const [name, value] of Object.entries(variables)) {
+		// An empty value removes the variable, which brings back the default in the stylesheet.
+		placeholder.style.setProperty(name, value ?? '');
+	}
 	placeholder.classList.toggle('wrap', options.textWrap === true);
 	// The image API drops double quotes, so showing them here would promise something the image won't have.
-	label.textContent = (options.text ?? `${width}×${height}`).replaceAll('"', '');
-	updateReadout();
+	placeholder.querySelector('.label span').textContent = (options.text ?? dimensions).replaceAll('"', '');
 
 	const size = `${width}x${height}`;
 	const isPreset = [...sizeField.options].some(option => option.value === size);
 	sizeField.value = isPreset ? size : '';
+	const [nameCaption, dimensionsCaption] = picked.querySelectorAll('.caption span');
+	nameCaption.textContent = sizeField.selectedOptions[0].dataset.name;
+	dimensionsCaption.textContent = dimensions;
+
 	for (const [field, value] of [[widthField, width], [heightField, height]]) {
 		// Leaves a half-typed number alone, so clearing the field to type a new size doesn't snap back.
 		if (document.activeElement !== field) {
 			field.value = value;
 		}
 	}
-	// Assigning the same text again would still move the cursor to the end.
-	if (textField.value !== (options.text ?? '')) {
-		textField.value = options.text ?? '';
+	for (const field of [textField, sayingField]) {
+		// Assigning the same text again would still move the cursor to the end.
+		if (field.value !== (options.text ?? '')) {
+			field.value = options.text ?? '';
+		}
 	}
-	bgField.value = toHex(options.bgColor ?? '#ddd');
-	textColorField.value = toHex(options.textColor ?? 'rgba(0,0,0,0.5)');
+	sayingField.placeholder = dimensions;
+	bgField.value = toHex(bgColor);
+	textColorField.value = toHex(bgColor, textColor);
 	urlOutput.textContent = url;
 }
 
 function update(changes) {
-	options = { ...options, ...changes };
+	optionsByItem.set(picked, { ...optionsByItem.get(picked), ...changes });
+	render();
+}
+
+function pick(item) {
+	picked = item;
+	for (const other of items) {
+		const isPicked = other === picked;
+		other.classList.toggle('picked', isPicked);
+		// The text field covers the picked one, so its button would only be a dead stop when tabbing.
+		other.querySelector('.label').inert = isPicked;
+	}
+	picked.querySelector('.placeholder').append(textField, handle);
 	render();
 }
 
@@ -126,13 +135,26 @@ function resizeTo(width, height) {
 // Puts what the agent built in front of the person watching the page, so they can judge the
 // result rather than take the agent's word for it.
 export function showAgentPlaceholder(agentOptions) {
-	options = { ...agentOptions };
+	optionsByItem.set(picked, { ...agentOptions });
 	render();
-	placeholder.scrollIntoView({ block: 'center' });
+	picked.scrollIntoView({ block: 'center', inline: 'nearest' });
 	showNote('Made by your AI agent');
 }
 
-textField.addEventListener('input', () => update({ text: textField.value || undefined }));
+for (const item of items) {
+	item.querySelector('.label').addEventListener('click', (event) => {
+		pick(item);
+		item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+		// On a touchscreen this would open the keyboard over the page, even if you only want the URL.
+		if (event.pointerType !== 'touch') {
+			textField.focus({ preventScroll: true });
+		}
+	});
+}
+
+for (const field of [textField, sayingField]) {
+	field.addEventListener('input', () => update({ text: field.value || undefined }));
+}
 bgField.addEventListener('input', () => update({ bgColor: bgField.value }));
 textColorField.addEventListener('input', () => update({ textColor: textColorField.value }));
 
@@ -154,17 +176,39 @@ for (const [field, key] of [[widthField, 'width'], [heightField, 'height']]) {
 }
 
 handle.addEventListener('pointerdown', (event) => {
-	const { width, height, scale } = currentSize();
+	const { width, height } = describeUrl('', optionsByItem.get(picked));
+	const placeholder = handle.parentElement;
+	const list = picked.parentElement;
+	const box = placeholder.getBoundingClientRect();
+	const scale = box.width / width;
+	const ceiling = list.getBoundingClientRect().top + Number.parseFloat(getComputedStyle(list).paddingTop);
+	// Past these edges the placeholder has no room to follow the pointer, and would rescale away from it instead.
+	const maxWidth = (list.parentElement.clientWidth - 24) / scale;
+	const maxHeight = (box.bottom - ceiling) / scale;
+
+	// Holds the scale and the row still, so the corner stays under the pointer for the whole drag.
+	placeholder.style.setProperty('--scale', `${scale}px`);
+	picked.style.minHeight = `${picked.offsetHeight}px`;
+	if (list.scrollLeft > 0) {
+		// Without spare room at the end, shrinking a placeholder would scroll the row back under the pointer.
+		list.style.paddingRight = '100cqw';
+	}
+
 	const drag = new AbortController();
 	handle.setPointerCapture(event.pointerId);
 	handle.addEventListener('pointermove', (move) => {
 		resizeTo(
-			width + ((move.clientX - event.clientX) / scale),
-			height + ((move.clientY - event.clientY) / scale),
+			Math.min(maxWidth, width + ((move.clientX - event.clientX) / scale)),
+			Math.min(maxHeight, height - ((move.clientY - event.clientY) / scale)),
 		);
 	}, { signal: drag.signal });
 	// Fires however the drag ends, including when the browser cancels it.
-	handle.addEventListener('lostpointercapture', () => drag.abort(), { signal: drag.signal });
+	handle.addEventListener('lostpointercapture', () => {
+		drag.abort();
+		placeholder.style.removeProperty('--scale');
+		picked.style.minHeight = '';
+		list.style.paddingRight = '';
+	}, { signal: drag.signal });
 });
 
 handle.addEventListener('keydown', (event) => {
@@ -174,12 +218,13 @@ handle.addEventListener('keydown', (event) => {
 	}
 	event.preventDefault();
 	const step = event.shiftKey ? 50 : 10;
-	const { width, height } = currentSize();
+	const { width, height } = describeUrl('', optionsByItem.get(picked));
 	resizeTo(width + (move[0] * step), height + (move[1] * step));
 });
 
 for (const button of document.querySelectorAll('[data-copy]')) {
 	button.addEventListener('click', async () => {
+		const options = optionsByItem.get(picked);
 		const result = describeUrl(buildUrl(options), options);
 		try {
 			await navigator.clipboard.writeText(result[button.dataset.copy]);
@@ -190,5 +235,4 @@ for (const button of document.querySelectorAll('[data-copy]')) {
 	});
 }
 
-new ResizeObserver(updateReadout).observe(placeholder);
-render();
+pick(picked);
