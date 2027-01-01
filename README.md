@@ -57,9 +57,9 @@ While [placeholders.dev](https://placeholders.dev) is open, it registers tools w
 
 ## Dev
 
-The Worker is in `src/`. The homepage is in `site/`, and Wrangler builds it with [Vite](https://vite.dev) when you start or deploy the Worker.
+The Worker is in `src/`, and the homepage is `index.html` with its scripts in `site/`. Both are built with [Vite](https://vite.dev).
 
-- `npm run start:dev` (this will use `wrangler dev` to locally start the Cloudflare Worker for testing)
+- `npm run start:dev` (this will use `vite dev` to locally start the Cloudflare Worker for testing)
 
 or
 

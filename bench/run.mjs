@@ -22,8 +22,6 @@ for (const root of roots) {
 const workers = await Promise.all(roots.map(root => startWorker({
 	config: path.resolve(root, 'wrangler.toml'),
 	entrypoint: path.resolve(root, 'bench/worker.ts'),
-	// Wrangler would run the build in this checkout for every root, so it's done above instead
-	build: { custom: { command: '' } },
 	dev: { server: { port: 0 }, inspector: false, logLevel: 'error', watch: false },
 })));
 
