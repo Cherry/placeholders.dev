@@ -71,7 +71,7 @@ describe('simpleSVGPlaceholder', () => {
 		},
 	];
 
-	test.each(testOptions)('should return accurate svg placeholder for %s', (options) => {
+	test.each(testOptions)('should return accurate svg placeholder for %j', (options) => {
 		const svg = simpleSvgPlaceholder(options);
 		expect(svg).toMatchSnapshot();
 	});

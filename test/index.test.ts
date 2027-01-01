@@ -179,7 +179,7 @@ describe('Worker', () => {
 				textWrap: true,
 			},
 		],
-	])('should return accurate svg image with query params %s', async (query) => {
+	])('should return accurate svg image with query params %j', async (query) => {
 		const searchParams = new URLSearchParams();
 		for (const key of getKeys(query)) {
 			searchParams.set(key, String(query[key]));
