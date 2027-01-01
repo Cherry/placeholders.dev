@@ -2,11 +2,12 @@ name = "placeholders-dev"
 workers_dev = true
 send_metrics = false
 compatibility_date = "2023-12-09"
-compatibility_flags = ["nodejs_compat"]
+# the Vite dev server needs RPC, which is only on by default from 2024-04-03
+compatibility_flags = ["rpc"]
 main = "./src/index.ts"
 
 [assets]
-directory = "./public"
+directory = "./dist/client"
 binding = "ASSETS"
 html_handling = "drop-trailing-slash"
 not_found_handling = "404-page"

@@ -1,5 +1,6 @@
 // Usage: node bench/run.mjs [project root...]
 // Pass a second checkout to compare it against this one. Rounds are interleaved so drift hits both equally.
+import { execSync } from 'node:child_process';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 
@@ -12,6 +13,10 @@ const rounds = 15;
 function quantile(values, fraction) {
 	const sorted = values.toSorted((left, right) => left - right);
 	return sorted[Math.floor((sorted.length - 1) * fraction)];
+}
+
+for (const root of roots) {
+	execSync('npm run build --if-present', { cwd: root, stdio: 'ignore' });
 }
 
 const workers = await Promise.all(roots.map(root => startWorker({
