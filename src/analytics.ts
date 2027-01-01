@@ -1,8 +1,4 @@
-type AnalyticsData = {
-	cached: 0 | 1;
-};
-
-export function writeDataPoint(analytics: AnalyticsEngineDataset | undefined, request: Request, data?: AnalyticsData) {
+export function writeDataPoint(analytics: AnalyticsEngineDataset | undefined, request: Request) {
 	if (!analytics) {
 		return;
 	}
@@ -20,7 +16,7 @@ export function writeDataPoint(analytics: AnalyticsEngineDataset | undefined, re
 		],
 		doubles: [
 			(request.cf?.asn as number) || 0,
-			data?.cached || 0,
+			0, // was the edge cache hit flag, kept so the column order never changes
 		],
 	};
 	try {

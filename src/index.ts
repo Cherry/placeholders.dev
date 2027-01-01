@@ -1,40 +1,21 @@
 import { writeDataPoint } from './analytics';
-import { processOption, sanitizeNumber, sanitizers } from './sanitizers';
+import { processOption, sanitizeDimension, sanitizers } from './sanitizers';
 import { type Options, simpleSvgPlaceholder } from './simple-svg-placeholder';
 import { type Env } from './types';
 import { addHeaders } from './utils';
 import {
-	PoPsRewriter,
 	errorCacheHeader,
 	imageCacheHeader,
 	isStaticFile,
+	rewritePoPs,
 } from './utils';
 
-async function handleEvent(request: Request, env: Env, ctx: ExecutionContext) {
+async function handleEvent(request: Request, env: Env) {
 	const url = new URL(request.url);
-	// eslint-disable-next-line unicorn/require-array-sort-compare -- URLSearchParams.sort() takes no comparator
-	url.searchParams.sort(); // improve cache-hits by sorting search params
-
-	const cache = caches.default; // Cloudflare edge caching
 	// when publishing to prod, we serve images from an `images` subdomain
 	// when in dev, we serve from `/api`
 	if (url.host === 'images.placeholders.dev' || url.pathname.startsWith('/api')) {
 		// do our API work
-		let response;
-		if (url.host === 'images.placeholders.dev') {
-			response = await cache.match(url, { ignoreMethod: true }); // try to find match for this request in the edge cache
-		}
-		if (response) {
-			// use cache found on Cloudflare edge. Set X-Worker-Cache header for helpful debug
-			const newHdrs = new Headers(response.headers);
-			newHdrs.set('X-Worker-Cache', 'true');
-			writeDataPoint(env.PLACEHOLDERS_ANALYTICS, request, { cached: 1 });
-			return new Response(response.body, {
-				status: response.status,
-				statusText: response.statusText,
-				headers: newHdrs,
-			});
-		}
 		const imageOptions: Options = {
 			dataUri: false, // always return an unencoded SVG source
 			width: 300,
@@ -50,10 +31,11 @@ async function handleEvent(request: Request, env: Env, ctx: ExecutionContext) {
 		if (baseURL !== '/') {
 			// URL might be /350, in which case validate and set height and width
 			// or if it's /350x150, then set both height and width
-			const size = baseURL.replace('/', '');
+			// a trailing slash or file extension isn't part of the size, and would otherwise make the height unreadable
+			const size = baseURL.replace('/', '').replace(/(\.[a-z]+)?\/?$/i, '');
 			const sizeParts = size.split('x');
-			const width = sanitizeNumber(sizeParts[0]);
-			const height = sizeParts[1] ? sanitizeNumber(sizeParts[1]) : null;
+			const width = sanitizeDimension(sizeParts[0]);
+			const height = sizeParts[1] ? sanitizeDimension(sizeParts[1]) : null;
 			if (height && width) {
 				imageOptions.width = width;
 				imageOptions.height = height;
@@ -75,38 +57,22 @@ async function handleEvent(request: Request, env: Env, ctx: ExecutionContext) {
 		processOption(imageOptions, 'darkBgColor', url.searchParams.get('darkBgColor'), sanitizers.darkBgColor);
 		processOption(imageOptions, 'darkTextColor', url.searchParams.get('darkTextColor'), sanitizers.darkTextColor);
 		processOption(imageOptions, 'textWrap', url.searchParams.get('textWrap'), sanitizers.textWrap);
-		response = new Response(simpleSvgPlaceholder(imageOptions), {
+		writeDataPoint(env.PLACEHOLDERS_ANALYTICS, request);
+		// building the SVG takes microseconds, so an edge cache lookup here only adds latency
+		return new Response(simpleSvgPlaceholder(imageOptions), {
 			headers: {
 				'content-type': 'image/svg+xml; charset=utf-8',
 				'access-control-allow-origin': '*',
+				'Cache-Control': imageCacheHeader,
 			},
 		});
-
-		// set cache header on 200 response
-		if (response.status === 200) {
-			response.headers.set('Cache-Control', imageCacheHeader);
-		} else {
-			// only cache other things for 5 minutes (errors, 404s, etc.)
-			response.headers.set('Cache-Control', errorCacheHeader);
-		}
-
-		ctx.waitUntil(cache.put(url, response.clone())); // store in cache
-		writeDataPoint(env.PLACEHOLDERS_ANALYTICS, request, { cached: 0 });
-		return response;
 	}
 
 	// else get the assets from Workers Assets
 	// And then finally run any necessary code on the asset, like setting headers, HTMLRewriter, etc.
-	const options = {
-		cacheControl: {
-			edgeTTL: 60 * 60 * 1, // 1 hour
-			browserTTL: 60 * 60 * 1, // 1 hour
-			bypassCache: false,
-		},
-	};
+	let browserTTL = 60 * 60; // 1 hour
 	if (isStaticFile(url.pathname)) {
-		options.cacheControl.edgeTTL = 60 * 60 * 24 * 30; // 30 days
-		options.cacheControl.browserTTL = 60 * 60 * 24 * 30; // 30 days
+		browserTTL = 60 * 60 * 24 * 30; // 30 days
 	}
 
 	let asset;
@@ -123,8 +89,12 @@ async function handleEvent(request: Request, env: Env, ctx: ExecutionContext) {
 		statusText: asset.statusText,
 		headers: asset.headers,
 	});
-	// set cache headers
-	asset.headers.set('Cache-Control', `public, max-age=${options.cacheControl.browserTTL}`);
+	// a missing file may be deployed later, so don't let its 404 stick around like a real asset
+	if (asset.status >= 400) {
+		asset.headers.set('Cache-Control', errorCacheHeader);
+	} else {
+		asset.headers.set('Cache-Control', `public, max-age=${browserTTL}`);
+	}
 
 	// only process HTML with security headers and HTMLRewriter
 	const isHtml = asset.headers.get('content-type')?.includes('text/html');
@@ -134,16 +104,16 @@ async function handleEvent(request: Request, env: Env, ctx: ExecutionContext) {
 			const keyedName = name as keyof typeof addHeaders;
 			asset.headers.set(name, addHeaders[keyedName]);
 		}
-		return new HTMLRewriter().on('*', new PoPsRewriter()).transform(asset);
+		return rewritePoPs(asset);
 	}
 
 	return asset;
 }
 
 export default {
-	async fetch(request: Request, env: Env, ctx: ExecutionContext) {
+	async fetch(request: Request, env: Env) {
 		try {
-			const response = await handleEvent(request, env, ctx);
+			const response = await handleEvent(request, env);
 			return response;
 		} catch (err) {
 			console.error(err);

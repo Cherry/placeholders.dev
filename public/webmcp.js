@@ -244,7 +244,7 @@ function parseUrl(raw) {
 	} catch {
 		fail(`\`${raw}\` is not a valid absolute URL.`);
 	}
-	const path = url.pathname.replace(/^\/api/, '').replaceAll(/^\/|\/$/g, '');
+	const path = url.pathname.replace(/^\/api/, '').replaceAll(/^\/|(\.[a-z]+)?\/?$/gi, '');
 	const options = {};
 	const ignored = [];
 	if (path) {

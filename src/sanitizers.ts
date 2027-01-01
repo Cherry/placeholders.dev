@@ -1,4 +1,4 @@
-import sanitizeHtml from 'sanitize-html';
+import { Parser } from 'htmlparser2';
 import validateColor from 'validate-color';
 
 import type { Options } from './simple-svg-placeholder';
@@ -6,17 +6,47 @@ import type { availableImageOptions } from './utils';
 
 export function sanitizeNumber(input: string | number): number | null {
 	const str = String(input);
-	const isValid = !/^\s*$/.test(str.trim()) && !Number.isNaN(Number(str));
+	const isValid = str.trim() !== '' && Number.isFinite(Number(str));
 	if (isValid) {
 		return Number(str);
 	}
 	return null;
 }
 
-export function sanitizeString(input: string): string {
-	let value = sanitizeHtml(input, { allowedTags: [], allowedAttributes: {} });
-	value = value.replaceAll(/["<>]+/g, '');
-	return value;
+// elements whose contents are code or form state rather than text someone meant to display
+const nonTextTags = new Set(['script', 'style', 'textarea', 'option', 'xmp']);
+
+function stripHtml(input: string): string {
+	// most text has no markup or entities, and setting up a parser is the slowest part of sanitizing
+	if (!/[&<]/.test(input)) {
+		return input;
+	}
+	let text = '';
+	let hiddenDepth = 0;
+	const parser = new Parser({
+		onopentag(name) {
+			if (hiddenDepth > 0 || nonTextTags.has(name)) {
+				hiddenDepth++;
+			}
+		},
+		ontext(data) {
+			if (hiddenDepth === 0) {
+				text += data;
+			}
+		},
+		onclosetag() {
+			if (hiddenDepth > 0) {
+				hiddenDepth--;
+			}
+		},
+	});
+	parser.end(input);
+	return text;
+}
+
+// Returns plain text, not markup, so callers must escape it for wherever it ends up
+export function sanitizeString(input: string | number): string {
+	return stripHtml(String(input)).replaceAll('"', '');
 }
 
 export function sanitizeColor(input: string): string | null {
@@ -29,8 +59,15 @@ export function sanitizeColor(input: string): string | null {
 }
 
 export function sanitizeStringForCss(input: string): string {
-	let value = sanitizeString(input);
-	value = value.replaceAll(/[:;]+/g, '');
+	return sanitizeString(input).replaceAll(/[:;<>]+/g, '');
+}
+
+// Negative sizes are invalid in SVG and render as a blank image
+export function sanitizeDimension(input: string | number): number | null {
+	const value = sanitizeNumber(input);
+	if (value !== null && value < 0) {
+		return null;
+	}
 	return value;
 }
 
@@ -51,8 +88,8 @@ type SanitizersType = {
 };
 
 export const sanitizers: SanitizersType = {
-	width: sanitizeNumber,
-	height: sanitizeNumber,
+	width: sanitizeDimension,
+	height: sanitizeDimension,
 	text: sanitizeString,
 	dy: sanitizeNumber,
 	fontFamily: sanitizeStringForCss,

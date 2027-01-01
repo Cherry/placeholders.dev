@@ -109,16 +109,29 @@ export function isStaticFile(pathname: string): boolean {
 /* HTML rewriter for more accurate count of Cloudflare PoPs */
 export const CloudflarePoPs = PoPs.cloudflare.code.length;
 export const description = `Generate super fast placeholder images powered by Cloudflare Workers in ${CloudflarePoPs}+ edge locations.`;
-export class PoPsRewriter implements HTMLRewriterElementContentHandlers {
-	element(element: Element) {
-		if (element.tagName === 'title') {
-			element.setInnerContent(description);
-		} else if (element.tagName === 'meta' && (element.getAttribute('name') === 'description' || element.getAttribute('name') === 'twitter:description' || element.getAttribute('property') === 'og:description')) {
-			element.setAttribute('content', description);
-		} else if (element.tagName === 'span' && element.hasAttribute('class') && element.getAttribute('class')?.includes('edgeLocations')) {
-			element.setInnerContent(String(CloudflarePoPs));
-		}
-	}
+function setText(text: string): HTMLRewriterElementContentHandlers {
+	return {
+		element(element) {
+			element.setInnerContent(text);
+		},
+	};
+}
+
+const setDescription: HTMLRewriterElementContentHandlers = {
+	element(element) {
+		element.setAttribute('content', description);
+	},
+};
+
+// Narrow selectors keep the runtime from calling into JS for every element on the page
+export function rewritePoPs(response: Response): Response {
+	return new HTMLRewriter()
+		.on('title', setText(description))
+		.on('meta[name="description"]', setDescription)
+		.on('meta[name="twitter:description"]', setDescription)
+		.on('meta[property="og:description"]', setDescription)
+		.on('span.edgeLocations', setText(String(CloudflarePoPs)))
+		.transform(response);
 }
 
 export const availableImageOptions = [

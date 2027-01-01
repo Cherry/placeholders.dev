@@ -41,6 +41,7 @@ export function simpleSvgPlaceholder({
 	padding = '0.5em',
 }: Options = {}) {
 	const safeText = escapeXml(text);
+	const safeFontFamily = escapeXml(fontFamily);
 	let content;
 
 	let style = '';
@@ -62,7 +63,7 @@ export function simpleSvgPlaceholder({
 			box-sizing: border-box;
 			color: ${textColor};
 			display: flex;
-			font-family: ${fontFamily};
+			font-family: ${safeFontFamily};
 			font-size: ${fontSize}px;
 			font-weight: ${fontWeight};
 			height: 100%;
@@ -74,7 +75,7 @@ export function simpleSvgPlaceholder({
 		">${safeText}</div>
 	  </foreignObject>`;
 	} else {
-		content = `<text fill="${textColor}" font-family="${fontFamily}" font-size="${fontSize}" dy="${dy}" font-weight="${fontWeight}" x="50%" y="50%" text-anchor="middle">${safeText}</text>`;
+		content = `<text fill="${textColor}" font-family="${safeFontFamily}" font-size="${fontSize}" dy="${dy}" font-weight="${fontWeight}" x="50%" y="50%" text-anchor="middle">${safeText}</text>`;
 	}
 
 	const str = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
@@ -85,7 +86,7 @@ export function simpleSvgPlaceholder({
 
 	// Thanks to: filamentgroup/directory-encoder
 	const cleaned = str
-		.replaceAll(/[\t\n\r]/g, '') // Strip newlines and tabs
+		.replaceAll(/[\p{Cc}\u{FFFE}\u{FFFF}]/gu, '') // Strip newlines, tabs and characters that make the XML unparseable
 		.replaceAll(/\s{2,}/g, ' '); // Condense multiple spaces
 
 	if (dataUri) {
