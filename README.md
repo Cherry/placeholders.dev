@@ -30,7 +30,7 @@ This project makes use of Cloudflare Workers, and Cloudflare Workers Static Asse
 - `fontFamily`
 	- Font to use for the text. Defaults to `sans-serif`.
 - `fontWeight`
-	- Font weight to use for the text. Defaults to `bold`.
+	- Font weight to use for the text, as a number, `normal` or `bold`. Defaults to `bold`.
 - `fontSize`
 	- Font size to use for the text. Defaults to 20% of the shortest image dimension, rounded down.
 - `dy`

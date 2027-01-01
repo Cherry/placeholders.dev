@@ -71,6 +71,14 @@ export function sanitizeDimension(input: string | number): number | null {
 	return value;
 }
 
+export function sanitizeFontWeight(input: string): string | number | null {
+	const keyword = input.trim().toLowerCase();
+	if (keyword === 'normal' || keyword === 'bold') {
+		return keyword;
+	}
+	return sanitizeNumber(input);
+}
+
 export function sanitizeBoolean(input: string | number | boolean): boolean {
 	const str = String(input);
 	if (str.toLowerCase() === 'true') {
@@ -93,7 +101,7 @@ export const sanitizers: SanitizersType = {
 	text: sanitizeString,
 	dy: sanitizeNumber,
 	fontFamily: sanitizeStringForCss,
-	fontWeight: sanitizeNumber,
+	fontWeight: sanitizeFontWeight,
 	fontSize: sanitizeNumber,
 	bgColor: sanitizeColor,
 	textColor: sanitizeColor,

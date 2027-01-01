@@ -63,6 +63,9 @@ describe('Worker', () => {
 		['font names containing an ampersand', 'fontFamily=Ink %26 Paper', 'font-family="Ink &amp; Paper"'],
 		['text containing control characters', 'text=a%00b%08c%26%231;d', '>abcd</text>'],
 		['wrapped text containing special characters', 'textWrap=true&text=Q%26A', '>Q&amp;A</div>'],
+		['a font weight keyword', 'fontWeight=normal', 'font-weight="normal"'],
+		['a numeric font weight', 'fontWeight=300', 'font-weight="300"'],
+		['the default for an unknown font weight', 'fontWeight=heavy"/><script>', 'font-weight="bold"'],
 	])('should render %s', async (_name, query, expected) => {
 		const resp = await exports.default.fetch(`https://example.com/api/?${query}`);
 		expect(await resp.text()).toContain(expected);
