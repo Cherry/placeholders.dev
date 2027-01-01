@@ -1,9 +1,14 @@
 import { writeDataPoint } from './analytics';
-import { processOption, sanitizeNumber, sanitizers } from './sanitizers';
+import { processOption, sanitizeDimension, sanitizers } from './sanitizers';
 import { type Options, simpleSvgPlaceholder } from './simple-svg-placeholder';
 import { type Env } from './types';
 import { addHeaders } from './utils';
-import { imageCacheHeader, isStaticFile, rewritePoPs } from './utils';
+import {
+	errorCacheHeader,
+	imageCacheHeader,
+	isStaticFile,
+	rewritePoPs,
+} from './utils';
 
 async function handleEvent(request: Request, env: Env) {
 	const url = new URL(request.url);
@@ -26,10 +31,11 @@ async function handleEvent(request: Request, env: Env) {
 		if (baseURL !== '/') {
 			// URL might be /350, in which case validate and set height and width
 			// or if it's /350x150, then set both height and width
-			const size = baseURL.replace('/', '');
+			// a trailing slash or file extension isn't part of the size, and would otherwise make the height unreadable
+			const size = baseURL.replace('/', '').replace(/(\.[a-z]+)?\/?$/i, '');
 			const sizeParts = size.split('x');
-			const width = sanitizeNumber(sizeParts[0]);
-			const height = sizeParts[1] ? sanitizeNumber(sizeParts[1]) : null;
+			const width = sanitizeDimension(sizeParts[0]);
+			const height = sizeParts[1] ? sanitizeDimension(sizeParts[1]) : null;
 			if (height && width) {
 				imageOptions.width = width;
 				imageOptions.height = height;
@@ -83,8 +89,12 @@ async function handleEvent(request: Request, env: Env) {
 		statusText: asset.statusText,
 		headers: asset.headers,
 	});
-	// set cache headers
-	asset.headers.set('Cache-Control', `public, max-age=${browserTTL}`);
+	// a missing file may be deployed later, so don't let its 404 stick around like a real asset
+	if (asset.status >= 400) {
+		asset.headers.set('Cache-Control', errorCacheHeader);
+	} else {
+		asset.headers.set('Cache-Control', `public, max-age=${browserTTL}`);
+	}
 
 	// only process HTML with security headers and HTMLRewriter
 	const isHtml = asset.headers.get('content-type')?.includes('text/html');

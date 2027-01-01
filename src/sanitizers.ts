@@ -6,7 +6,7 @@ import type { availableImageOptions } from './utils';
 
 export function sanitizeNumber(input: string | number): number | null {
 	const str = String(input);
-	const isValid = str.trim() !== '' && !Number.isNaN(Number(str));
+	const isValid = str.trim() !== '' && Number.isFinite(Number(str));
 	if (isValid) {
 		return Number(str);
 	}
@@ -62,6 +62,15 @@ export function sanitizeStringForCss(input: string): string {
 	return sanitizeString(input).replaceAll(/[:;<>]+/g, '');
 }
 
+// Negative sizes are invalid in SVG and render as a blank image
+export function sanitizeDimension(input: string | number): number | null {
+	const value = sanitizeNumber(input);
+	if (value !== null && value < 0) {
+		return null;
+	}
+	return value;
+}
+
 export function sanitizeBoolean(input: string | number | boolean): boolean {
 	const str = String(input);
 	if (str.toLowerCase() === 'true') {
@@ -79,8 +88,8 @@ type SanitizersType = {
 };
 
 export const sanitizers: SanitizersType = {
-	width: sanitizeNumber,
-	height: sanitizeNumber,
+	width: sanitizeDimension,
+	height: sanitizeDimension,
 	text: sanitizeString,
 	dy: sanitizeNumber,
 	fontFamily: sanitizeStringForCss,

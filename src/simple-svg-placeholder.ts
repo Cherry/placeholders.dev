@@ -86,7 +86,7 @@ export function simpleSvgPlaceholder({
 
 	// Thanks to: filamentgroup/directory-encoder
 	const cleaned = str
-		.replaceAll(/[\t\n\r]/g, '') // Strip newlines and tabs
+		.replaceAll(/[\p{Cc}\u{FFFE}\u{FFFF}]/gu, '') // Strip newlines, tabs and characters that make the XML unparseable
 		.replaceAll(/\s{2,}/g, ' '); // Condense multiple spaces
 
 	if (dataUri) {
