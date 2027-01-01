@@ -61,7 +61,6 @@ describe('Sanitizers', () => {
 		expect(sanitizeString('<script>alert("XSS");</script> abc <script>alert("XSS");</script>')).toBe(' abc ');
 		expect(sanitizeString('bar<strong>foo</strong>')).toBe('barfoo');
 		expect(sanitizeString('bar<em>foo</em>')).toBe('barfoo');
-		// @ts-expect-error intentional bad data
 		expect(sanitizeString(123)).toBe('123');
 	});
 
