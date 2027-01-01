@@ -1,0 +1,28 @@
+# placeholders.dev
+
+> Free placeholder images by URL. Returns SVG, with no key or sign-up. Base URL: https://images.placeholders.dev
+
+Set the size in the path, as `/350` for a square or `/350x150` for a rectangle, or as query parameters. URL-encode every value, so `#` becomes `%23`.
+
+Example: https://images.placeholders.dev/?width=1200&height=630&text=Coming%20soon&bgColor=%230b1f3a&textColor=white
+
+Parameters, with defaults in brackets. Unknown parameters and invalid values are ignored without an error.
+
+- `width` (300) and `height` (150): pixels
+- `text` (the dimensions): text to draw
+- `bgColor` (#ddd) and `textColor` (rgba(0,0,0,0.5)): any hex, rgb(a), hsl(a) or named CSS color
+- `darkBgColor` and `darkTextColor` (same as the light colors): used when the viewer prefers dark mode
+- `fontFamily` (sans-serif): font stack without quotes, such as `Inter, sans-serif`
+- `fontWeight` (bold): a number from 100 to 900, `normal` or `bold`
+- `fontSize` (20% of the shortest side): pixels
+- `dy` (35% of the font size): vertical offset of the text in pixels
+- `textWrap` (false): `true` wraps long text
+
+## MCP
+
+- [MCP server](https://placeholders.dev/mcp): remote server (Streamable HTTP, no sign-in) with tools that build a validated URL and explain an existing one
+
+## Optional
+
+- [Homepage](https://placeholders.dev): interactive URL builder
+- [Source code](https://github.com/Cherry/placeholders.dev): MIT licensed
